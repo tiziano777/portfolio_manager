@@ -2,8 +2,6 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
-from datetime import datetime
 
 from database import init_db
 from portfolio_manager import (
@@ -11,6 +9,8 @@ from portfolio_manager import (
     get_portfolio_assets, get_all_portfolios, get_transaction_history
 )
 from data_fetcher import find_eur_ticker, fetch_portfolio_prices
+from ui_instrument_details import render_instrument_details_tab
+from ui_portfolio_analysis import render_aggregated_analysis_tab
 
 # Configura la pagina
 st.set_page_config(
@@ -46,6 +46,12 @@ st.markdown("""
         border-radius: 5px;
         padding: 1rem;
         margin: 1rem 0;
+    }
+    .instrument-header {
+        background-color: #e8f4f8;
+        padding: 0.5rem;
+        border-radius: 5px;
+        margin-bottom: 1rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -141,9 +147,10 @@ if st.session_state.selected_portfolio_id:
         st.header(f"Portafoglio: {portfolio_name}")
         
         # Tab per diverse operazioni
-        tab1, tab2, tab3, tab4, tab5 = st.tabs([
+        tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
             "📊 Dashboard", "➕ Nuovo Acquisto", "➖ Registra Vendita", 
-            "📋 Cronologia Transazioni", "🔍 Dettagli Portafoglio"
+            "📋 Cronologia Transazioni", "🔍 Dettagli Portafoglio",
+            "🎯 Dettagli Strumenti", "📈 Analisi Aggregata"
         ])
         
         with tab1:
@@ -397,6 +404,16 @@ if st.session_state.selected_portfolio_id:
                     tech_df['Peso %'] = tech_df['Peso %'].apply(lambda x: f"{x:.1f}%")
                     
                     st.dataframe(tech_df, use_container_width=True)
+        
+        with tab6:
+            # Usa il modulo refactorizzato per i dettagli strumenti
+            assets = get_portfolio_assets(portfolio_id)
+            render_instrument_details_tab(portfolio_id, assets)
+        
+        with tab7:
+            # Usa il modulo refactorizzato per l'analisi aggregata
+            assets = get_portfolio_assets(portfolio_id)
+            render_aggregated_analysis_tab(portfolio_id, assets)
 
 else:
     # Schermata di benvenuto
@@ -410,11 +427,14 @@ else:
     - 📊 **Monitorare** le performance in tempo reale
     - 🌍 **Utilizzare quotazioni in Euro** per i tuoi investimenti
     - 📈 **Visualizzare** analisi e grafici del portafoglio
+    - 🎯 **Configurare dettagli** degli strumenti (allocazioni, costi, fattori)
+    - 📊 **Analizzare allocazioni aggregate** per geografia, settore e fattori
     
     ### Per iniziare:
     1. Crea un nuovo portafoglio dalla sidebar 👈
     2. Aggiungi il tuo primo acquisto
-    3. Monitora le tue performance in tempo reale!
+    3. Configura i dettagli degli strumenti
+    4. Monitora le tue performance e allocazioni!
     
     *I dati dei prezzi sono forniti da EODHD APIs*
     """)
@@ -423,7 +443,7 @@ else:
 st.markdown("---")
 st.markdown(
     "<div style='text-align: center; color: gray;'>"
-    "Portfolio Tracker v1.0 - Realizzato con Streamlit e EODHD API"
+    "Portfolio Tracker v2.1 - Refactorizzato e Modulare - Realizzato con Streamlit e EODHD API"
     "</div>",
     unsafe_allow_html=True
 )

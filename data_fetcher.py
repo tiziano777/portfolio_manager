@@ -1,7 +1,6 @@
 # data_fetcher.py
 import requests
 import streamlit as st
-import pandas as pd
 from datetime import datetime
 
 @st.cache_data(ttl=86400)  # Cache per 24 ore
@@ -148,3 +147,4 @@ def fetch_portfolio_prices(assets):
             asset['weight'] = (asset['current_value'] / total_value) * 100 if total_value > 0 else 0
     
     return portfolio_data
+

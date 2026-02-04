@@ -175,3 +175,4 @@ def delete_portfolio(portfolio_id):
         raise e
     finally:
         conn.close()
+
